@@ -13,7 +13,7 @@ import {
   Typography,
 } from "antd";
 import { api, errorText, Member, Page, Session } from "./api";
-import { Asset, Category, actionNames, Ticket } from "./business";
+import { Asset, actionNames, Ticket } from "./business";
 import { ImageField } from "./PrivateImages";
 const { Paragraph } = Typography;
 
@@ -42,23 +42,11 @@ export function NewTicket({
     assetId: string | undefined = Form.useWatch("assetId", form);
   const [uploading, setUploading] = useState(false);
   const [mode, setMode] = useState("known"),
-    [categories, setCategories] = useState<Category[]>([]),
     [assets, setAssets] = useState<Asset[]>([]),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(false),
     [error, setError] = useState("");
   const selected = assets.find((asset) => asset.id === assetId);
-  const loadCategories = useCallback(async () => {
-    setError("");
-    try {
-      setCategories(await api<Category[]>("/repair/categories"));
-    } catch (err) {
-      setError(errorText(err));
-    }
-  }, []);
-  useEffect(() => {
-    void loadCategories();
-  }, [loadCategories]);
   useEffect(() => {
     let live = true;
     if (!storeId) {
@@ -80,7 +68,7 @@ export function NewTicket({
     <Drawer
       open
       title="提交门店报修"
-      width={700}
+      width="min(700px, 100vw)"
       onClose={() => !busy && !uploading && onClose()}
       extra={
         <Button
@@ -101,18 +89,6 @@ export function NewTicket({
           type="error"
           showIcon
           message={error}
-          className="form-alert"
-          action={
-            !categories.length ? (
-              <Button onClick={() => void loadCategories()}>重试</Button>
-            ) : undefined
-          }
-        />
-      )}
-      {!categories.length && !error && (
-        <Alert
-          type="info"
-          message="当前没有启用的报修分类，请联系总部先维护分类。"
           className="form-alert"
         />
       )}
@@ -146,7 +122,7 @@ export function NewTicket({
                       brand: values.brand || null,
                       model: values.model || null,
                     }),
-                categoryId: values.categoryId,
+                categoryName: values.categoryName.trim(),
                 title: values.title,
                 description: values.description,
                 contactName: values.contactName,
@@ -266,17 +242,11 @@ export function NewTicket({
         )}
         <div className="form-two-columns">
           <Form.Item
-            name="categoryId"
-            label="报修分类"
-            rules={[{ required: true, message: "请选择分类" }]}
+            name="categoryName" label="维修类别"
+            extra="按本次故障填写，无需总部预先维护。"
+            rules={[{ required: true, whitespace: true, max: 128, message: "请填写本次维修类别，不超过128字" }]}
           >
-            <Select
-              placeholder="选择故障所属类别"
-              options={categories.map((category) => ({
-                value: category.id,
-                label: category.name,
-              }))}
-            />
+            <Input maxLength={128} placeholder="例如 水管漏水、冷柜不制冷、灯具损坏" />
           </Form.Item>
           <Form.Item
             name="priority"

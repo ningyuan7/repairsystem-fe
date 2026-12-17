@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, Form, Input, Modal, Result, Typography } from "antd";
-import { api, errorText } from "./api";
+import { api, errorText, clearSession } from "./api";
 export default function PasswordReset({ onClose }: { onClose: () => void }) {
   const [form] = Form.useForm(),
     [busy, setBusy] = useState(false),
@@ -73,6 +73,7 @@ export default function PasswordReset({ onClose }: { onClose: () => void }) {
                     newPassword: values.password,
                   },
                 });
+                clearSession();
                 setDone(true);
               } catch (err) {
                 setError(errorText(err));

@@ -30,10 +30,9 @@ import Notifications from "./Notifications";
 const AssetRegistry = lazy(() =>
   import("./Assets").then((module) => ({ default: module.AssetRegistry })),
 );
-const CategoryRegistry = lazy(() =>
-  import("./Assets").then((module) => ({ default: module.CategoryRegistry })),
-);
 import PasswordReset from "./PasswordReset";
+import Registration from "./Registration";
+import GuestWorkspace from "./GuestWorkspace";
 import {
   ApartmentOutlined,
   ArrowLeftOutlined,
@@ -57,6 +56,8 @@ import {
   Role,
   roleNames,
   saveTokens,
+  restoreTokens,
+  logoutSession,
   Session,
   Store,
   tokens,
@@ -75,125 +76,101 @@ type Screen =
   | "reports";
 
 function Login({ onLogin }: { onLogin: () => void }) {
+  const navigate = useNavigate();
+  const [loginForm] = Form.useForm();
+  const [register, setRegister] = useState(location.pathname === "/register");
+  const closeRegistration = () => { setRegister(false); navigate("/", { replace: true }); };
   const [reset, setReset] = useState(location.pathname === "/password/reset");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
-    <div className="login-page">
-      <aside className="login-intro">
-        <div className="brand">
-          <ToolOutlined />
-          <strong>门店设施报修</strong>
-        </div>
-        <div>
-          <span className="eyebrow">内部运营 · 设施维保</span>
-          <h1>
-            让每一次故障
-            <br />
-            都有处理的着落。
-          </h1>
-          <p>
-            从门店上报，到总部协调、工程师维修和门店验收，保留完整的处理记录。
-          </p>
-          <ol>
-            <li>门店发现并提交故障</li>
-            <li>总部审核、采购与派单</li>
-            <li>工程师维修，门店确认结果</li>
-          </ol>
-        </div>
-        <small>仅限受邀成员使用</small>
-      </aside>
-      <main className="login-main">
-        <div className="login-form">
-          <Tag icon={<SafetyCertificateOutlined />} color="blue">
-            内部成员入口
-          </Tag>
-          <Title level={2}>登录工作台</Title>
-          <Paragraph type="secondary">请使用总部邀请开通的邮箱账号。</Paragraph>
-          {error && (
-            <Alert
-              type="error"
-              showIcon
-              message={error}
-              className="form-alert"
-            />
-          )}
-          <Form
-            name="repair-login"
-            layout="vertical"
-            requiredMark={false}
-            onFinish={async (values) => {
-              setBusy(true);
-              setError("");
-              try {
-                const result = await api<LoginResult>("/auth/login", {
-                  method: "POST",
-                  anonymous: true,
-                  body: {
-                    identifierType: "EMAIL",
-                    identifier: values.email,
-                    password: values.password,
-                  },
-                });
-                saveTokens(result.token);
-                onLogin();
-              } catch (err) {
-                setError(errorText(err));
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <Form.Item
-              name="email"
-              label="工作邮箱"
-              rules={[
-                {
-                  required: true,
-                  type: "email",
-                  message: "请输入有效的邮箱地址",
-                },
-              ]}
-            >
-              <Input
-                size="large"
-                placeholder="name@example.com"
-                autoComplete="username"
-                autoFocus
-              />
-            </Form.Item>
-            <Form.Item
-              name="password"
-              label="密码"
-              rules={[{ required: true, message: "请输入密码" }]}
-            >
-              <Input.Password
-                size="large"
-                autoComplete="current-password"
-                placeholder="请输入登录密码"
-              />
-            </Form.Item>
-            <Button
-              block
-              size="large"
-              type="primary"
-              htmlType="submit"
-              loading={busy}
-            >
-              登录
-            </Button>
-          </Form>
-          <p className="login-help">
-            还没有账号或忘记密码？请联系总部管理员。
-            <br />
-            已有邀请链接，请通过邀请链接激活账号。
-          </p>
-          <Button type="link" onClick={() => setReset(true)}>
-            找回密码
-          </Button>
-          {reset && <PasswordReset onClose={() => setReset(false)} />}
-        </div>
-      </main>
+    <div className="compact-login-form">
+      <Paragraph type="secondary">登录后进入真实工作台，按账号权限处理业务。</Paragraph>
+      {error && (
+        <Alert
+          type="error"
+          showIcon
+          message={error}
+          className="form-alert"
+        />
+      )}
+      <Form
+        name="repair-login"
+        form={loginForm}
+        disabled={busy}
+        layout="vertical"
+        requiredMark={false}
+        onFinish={async (values) => {
+          setBusy(true);
+          setError("");
+          try {
+            const result = await api<LoginResult>("/auth/login", {
+              method: "POST",
+              anonymous: true,
+              body: {
+                identifierType: "EMAIL",
+                identifier: values.email,
+                password: values.password,
+              },
+            });
+            saveTokens(result.token);
+            onLogin();
+          } catch (err) {
+            setError(errorText(err));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <Form.Item
+          name="email"
+          label="工作邮箱"
+          rules={[
+            {
+              required: true,
+              type: "email",
+              message: "请输入有效的邮箱地址",
+            },
+          ]}
+        >
+          <Input
+            size="large"
+            placeholder="name@example.com"
+            autoComplete="username"
+            autoFocus
+          />
+        </Form.Item>
+        <Form.Item
+          name="password"
+          label="密码"
+          rules={[{ required: true, message: "请输入密码" }]}
+        >
+          <Input.Password
+            size="large"
+            autoComplete="current-password"
+            placeholder="请输入登录密码"
+          />
+        </Form.Item>
+        <Button
+          block
+          size="large"
+          type="primary"
+          htmlType="submit"
+          loading={busy}
+        >
+          登录
+        </Button>
+      </Form>
+      <p className="login-help">首次使用？用总部添加的工作邮箱注册，无需邀请码。</p>
+      <Button type="link" disabled={busy} onClick={() => { setRegister(true); navigate("/register"); }}>
+        注册账号
+      </Button>
+      {register && <Registration onClose={closeRegistration} onLogin={onLogin}
+        onUseEmail={email => { loginForm.setFieldsValue({ email }); closeRegistration(); }} />}
+      <Button type="link" disabled={busy} onClick={() => setReset(true)}>
+        找回密码
+      </Button>
+      {reset && <PasswordReset onClose={() => setReset(false)} />}
     </div>
   );
 }
@@ -312,7 +289,7 @@ function Activation({ onBack }: { onBack: () => void }) {
                             : { password: values.password }),
                         },
                       });
-                      saveTokens(null);
+                      await logoutSession();
                       history.replaceState(null, "", "/activate");
                       setDone(true);
                     } catch (err) {
@@ -429,9 +406,6 @@ function Shell({
     ...(session.role !== "ENGINEER"
       ? [{ key: "assets", icon: <ApartmentOutlined />, label: "设施管理" }]
       : []),
-    ...(hq
-      ? [{ key: "categories", icon: <ApartmentOutlined />, label: "报修分类" }]
-      : []),
     ...(session.role !== "ENGINEER"
       ? [
           {
@@ -448,7 +422,7 @@ function Shell({
   const restricted = (!hq && ["members", "categories", "reports", "purchase"].includes(screen)) ||
     (session.role === "ENGINEER" && ["assets", "stores"].includes(screen));
   // Resolve stale links and an earlier account's page before restricted children can mount or fetch data.
-  if (restricted) return <Navigate to="/" replace />;
+  if (restricted || screen === "categories") return <Navigate to="/" replace />;
   return (
     <Layout className="repair-shell">
       <Layout.Sider
@@ -532,9 +506,6 @@ function Shell({
               session.role !== "ENGINEER" && (
                 <AssetRegistry session={session} />
               )}
-            {session.repairProfileComplete && screen === "categories" && hq && (
-              <CategoryRegistry />
-            )}
             {session.repairProfileComplete && screen === "members" && hq && (
               <Members session={session} />
             )}
@@ -871,6 +842,7 @@ function Members({ session }: { session: Session }) {
   const [created, setCreated] = useState<{
       activationPath: string;
       expiresAt: string;
+      email: string;
     }>(),
     [statusTarget, setStatusTarget] = useState<Member>();
   const [form] = Form.useForm(),
@@ -921,9 +893,7 @@ function Members({ session }: { session: Session }) {
       setSaveError(errorText(err));
     }
   };
-  const invitationLink = created
-    ? location.origin + created.activationPath
-    : "";
+  const invitationLink = created ? location.origin + "/register" : "";
   return (
     <>
       <div className="page-heading">
@@ -1077,7 +1047,7 @@ function Members({ session }: { session: Session }) {
       </section>
       <Drawer
         open={inviting || !!editing}
-        title={editing ? "调整成员权限" : "邀请内部成员"}
+        title={editing ? "调整成员权限" : "添加成员工作邮箱"}
         width={500}
         onClose={() => {
           if (!busy) {
@@ -1087,14 +1057,14 @@ function Members({ session }: { session: Session }) {
         }}
         extra={
           <Button type="primary" loading={busy} onClick={() => form.submit()}>
-            {editing ? "保存权限" : "生成邀请链接"}
+            {editing ? "保存权限" : "允许此邮箱注册"}
           </Button>
         }
       >
         <Paragraph type="secondary">
           {editing
             ? `正在调整 ${editing.displayName} 的权限。保存后原会话立即失效，成员需要重新登录。`
-            : "邀请链接 72 小时有效，仅可激活一次。请通过你认可的渠道交给对应同事。"}
+            : "添加邮箱并分配角色和门店后，同事可在登录页点击“注册账号”，用邮箱验证码完成注册，有效期72小时。"}
         </Paragraph>
         {saveError && (
           <Alert
@@ -1124,9 +1094,8 @@ function Members({ session }: { session: Session }) {
                 });
                 void message.success("权限已更新，原会话已撤销");
               } else {
-                setCreated(
-                  await api("/repair/invitations", { method: "POST", body }),
-                );
+                const invitation = await api<{ activationPath: string; expiresAt: string }>("/repair/invitations", { method: "POST", body });
+                setCreated({ ...invitation, email: body.email });
               }
               setEditing(undefined);
               setInviting(false);
@@ -1192,7 +1161,7 @@ function Members({ session }: { session: Session }) {
         </Form>
       </Drawer>
       <Modal
-        title="邀请链接已生成"
+        title="工作邮箱已添加"
         open={!!created}
         onCancel={() => setCreated(undefined)}
         footer={
@@ -1204,10 +1173,11 @@ function Members({ session }: { session: Session }) {
         <Alert
           type="success"
           showIcon
-          message="链接已生成，请复制后交给对应同事。"
+          message="请让同事打开登录页，点击“注册账号”，用此工作邮箱完成注册。"
         />
         <Paragraph className="spaced">
-          有效期至：
+          工作邮箱：<strong style={{ overflowWrap: "anywhere" }}>{created?.email}</strong><br />
+          注册有效期至：
           {created &&
             new Date(created.expiresAt).toLocaleString("zh-CN", {
               timeZone: "Asia/Shanghai",
@@ -1217,7 +1187,7 @@ function Members({ session }: { session: Session }) {
           readOnly
           value={invitationLink}
           rows={3}
-          aria-label="邀请链接"
+          aria-label="注册链接"
         />
         <Button
           className="spaced"
@@ -1225,13 +1195,13 @@ function Members({ session }: { session: Session }) {
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(invitationLink);
-              void message.success("已复制邀请链接");
+              void message.success("已复制注册链接");
             } catch {
-              void message.info("浏览器无法自动复制，请选中上方链接手动复制");
+              void message.info("浏览器无法自动复制，请选中上方注册链接手动复制");
             }
           }}
         >
-          复制链接
+          复制注册链接
         </Button>
       </Modal>
       <Modal
@@ -1297,18 +1267,15 @@ function Root() {
   const restore = useCallback(async () => {
     setLoading(true);
     setError("");
-    if (!tokens()) {
-      setSession(undefined);
-      setLoading(false);
-      return;
-    }
     try {
+      if (!(await restoreTokens())) { setSession(undefined); return; }
       setSession(await api<Session>("/repair/session"));
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         saveTokens(null);
         setSession(undefined);
-      } else setError(errorText(err));
+      } else if (tokens()) setError(errorText(err));
+      else setSession(undefined);
     } finally {
       setLoading(false);
     }
@@ -1322,24 +1289,22 @@ function Root() {
     window.addEventListener("repair-auth-expired", expired);
     return () => window.removeEventListener("repair-auth-expired", expired);
   }, [restore]);
-  const signOut = () => {
-    const refreshToken = tokens()?.refreshToken;
-    saveTokens(null);
-    setSession(undefined);
+  const signOut = async () => {
+    setLoading(true);
     setError("");
-    navigate("/", { replace: true });
-    if (refreshToken)
-      void api("/auth/logout", {
-        method: "POST",
-        anonymous: true,
-        body: { refreshToken },
-      }).catch(() => {});
+    try {
+      await logoutSession();
+      setSession(undefined);
+      navigate("/", { replace: true });
+    } catch (err) {
+      setError("退出未完成，请检查网络后重试。" + errorText(err));
+    } finally { setLoading(false); }
   };
   if (activating)
     return (
       <Activation
         onBack={() => {
-          navigate("/", { replace: true });
+          navigate("/login", { replace: true });
           void restore();
         }}
       />
@@ -1376,7 +1341,11 @@ function Root() {
       signOut={signOut}
     />
   ) : (
-    <Login onLogin={() => void restore()} />
+    <GuestWorkspace login={<Login onLogin={() => {
+      if (["/login", "/register", "/password/reset"].includes(route.pathname) || route.pathname.includes("/example-"))
+        navigate("/", { replace: true });
+      void restore();
+    }} />} />
   );
 }
 export default function RepairApp() {
@@ -1400,7 +1369,12 @@ export default function RepairApp() {
       }}
     >
       <App>
-        <Root />
+        <div className="repair-app-frame">
+          <Root />
+          <footer className="site-footer">
+            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">湘ICP备2026052149号</a>
+          </footer>
+        </div>
       </App>
     </ConfigProvider>
   );

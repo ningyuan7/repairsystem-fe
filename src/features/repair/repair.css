@@ -710,3 +710,39 @@ button.metric:focus-visible {
   .ticket-next-step .ant-alert, .purchase-dispatch-ready { flex-wrap: wrap; }
   .ticket-next-step .ant-alert-action, .purchase-dispatch-ready .ant-alert-action { margin: 12px 0 0 28px; }
 }
+
+/* Public examples share the authenticated workspace's visual language. */
+.repair-app-frame { min-height: 100vh; display: flex; flex-direction: column; }
+.repair-app-frame > .repair-shell { flex: 1; min-height: calc(100vh - 56px); }
+.site-footer { min-height: 56px; padding: 16px 24px; text-align: center; background: #f4f6fa; border-top: 1px solid #e5e9f0; font-size: 12px; }
+.site-footer a { color: #667085; text-decoration: none; }
+.site-footer a:hover { color: #3158d5; text-decoration: underline; }
+.guest-mobile-nav { display: none; }
+.guest-shell > .ant-layout { min-width: 0; }
+.demo-ticket-link.ant-btn { padding: 0; height: auto; text-align: left; white-space: normal; line-height: 1.6; }
+.demo-filters { justify-content: flex-start; flex-wrap: wrap; gap: 12px; }
+.demo-filters .ant-input-affix-wrapper { width: 300px; max-width: 100%; }
+.demo-filters .ant-select { width: 160px; }
+.demo-table-note { padding: 16px 24px; color: #667085; font-size: 12px; }
+.demo-process { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; line-height: 2; }
+.demo-process span { color: #98a2b3; }
+.guest-login-modal .ant-modal-title { font-size: 20px; }
+.compact-login-form { padding-top: 8px; }
+.compact-login-form .login-help { line-height: 1.6; margin: 16px 0 4px; color: #667085; font-size: 12px; }
+.compact-login-form > .ant-btn-link { padding-left: 0; padding-right: 16px; }
+@media (max-width: 991px) {
+  .guest-mobile-nav { display: flex; gap: 4px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #e5e9f0; overflow-x: auto; }
+  .guest-mobile-nav > .ant-btn { flex-shrink: 0; }
+}
+@media (max-width: 600px) {
+  .guest-shell .repair-header { padding: 0 16px; }
+  .guest-shell .repair-header .ant-tag { display: none; }
+  .guest-shell .page-heading { align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+  .guest-shell .demo-filters { padding: 16px; }
+  .demo-filters .ant-input-affix-wrapper { width: 100%; }
+  .guest-login-modal { max-width: calc(100vw - 32px); margin: 16px auto; }
+}
+
+@media (max-width: 600px) { .guest-shell .page-heading > .ant-btn { margin-top: 0; } }
+
+@media (max-width: 991px) { .guest-shell .ant-layout-sider-zero-width-trigger { display: none; } }
