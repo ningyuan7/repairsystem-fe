@@ -1,3 +1,5 @@
+import { fileDigest } from "./fileDigest";
+import { createRequestId } from "./requestId";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Image, Space, Spin, Typography } from "antd";
 import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
@@ -144,20 +146,11 @@ export function ImageField({
                 file.size > 5 * 1024 * 1024
               )
                 throw new Error("请选择 5 MiB 以内的 JPG、PNG 图片");
-              const hash = Array.from(
-                new Uint8Array(
-                  await crypto.subtle.digest(
-                    "SHA-256",
-                    await file.arrayBuffer(),
-                  ),
-                ),
-              )
-                .map((b) => b.toString(16).padStart(2, "0"))
-                .join("");
+              const hash = await fileDigest(file);
               const signature =
                 purpose + storeId + ticketId + purchaseOrderId + hash;
               if (!keys.current.has(signature))
-                keys.current.set(signature, crypto.randomUUID());
+                keys.current.set(signature, createRequestId());
               const body = new FormData();
               body.set("file", file);
               body.set("purpose", purpose);
