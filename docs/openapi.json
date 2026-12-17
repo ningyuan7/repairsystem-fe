@@ -3,7 +3,7 @@
   "info" : {
     "title" : "门店设施报修 API",
     "version" : "1.0.0",
-    "description" : "阶段 1–6 实现合同。内部受邀成员访问，私有图片不提供匿名直链；OCR 默认关闭；业务通知仅站内，SMTP 仅用于注册验证/找回密码（当前邀请制不开放注册）。以代码和 04-api-and-ui.md 的业务校验为准。"
+    "description" : "阶段 1–6 实现合同。内部受邀成员访问，私有图片不提供匿名直链；OCR 默认关闭；业务通知仅站内，SMTP 仅用于注册验证/找回密码（已添加工作邮箱可验证注册）。以代码和 04-api-and-ui.md 的业务校验为准。"
   },
   "servers" : [ {
     "url" : "/api/v1"
@@ -34,6 +34,15 @@
           "schema" : {
             "type" : "string"
           }
+        }, {
+          "name" : "X-Repair-CSRF",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "1" ]
+          },
+          "description" : "浏览器 AJAX 专用头；Origin 必须精确匹配允许的前端来源。"
         } ],
         "responses" : {
           "200" : {
@@ -43,6 +52,12 @@
                 "schema" : {
                   "type" : "string"
                 }
+              },
+              "Set-Cookie" : {
+                "schema" : {
+                  "type" : "string"
+                },
+                "description" : "签发、轮换或清除 HttpOnly 刷新 Cookie；响应 JSON 不包含 Refresh Token。"
               }
             },
             "content" : {
@@ -81,7 +96,8 @@
             "$ref" : "#/components/responses/Error"
           }
         },
-        "security" : [ ]
+        "security" : [ ],
+        "description" : "签发绑定 sid 的 Access Token 到响应体，Refresh Token 仅写 HttpOnly Cookie；登录会话固定最长 7 天。浏览器访问令牌只保存在内存。"
       }
     },
     "/auth/logout" : {
@@ -89,16 +105,32 @@
         "tags" : [ "access" ],
         "operationId" : "RepairAuthController_logout",
         "summary" : "RepairAuthController · logout",
-        "requestBody" : {
+        "parameters" : [ {
+          "name" : "X-Repair-CSRF",
+          "in" : "header",
           "required" : true,
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/LogoutRequest"
-              }
-            }
-          }
-        },
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "1" ]
+          },
+          "description" : "浏览器 AJAX 专用头；Origin 必须精确匹配允许的前端来源。"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "description" : "可选 Bearer Access Token：刷新 Cookie 缺失时撤销该令牌指向的会话；过期或无效令牌不阻止清除 Cookie。"
+        }, {
+          "name" : "__Host-repair_refresh",
+          "in" : "cookie",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          },
+          "description" : "HttpOnly / Secure / SameSite=Lax / host-only Cookie；仅本地 HTTP 开发使用 repair_refresh_local。请求体不接受刷新令牌。"
+        } ],
         "responses" : {
           "204" : {
             "description" : "成功",
@@ -107,6 +139,12 @@
                 "schema" : {
                   "type" : "string"
                 }
+              },
+              "Set-Cookie" : {
+                "schema" : {
+                  "type" : "string"
+                },
+                "description" : "签发、轮换或清除 HttpOnly 刷新 Cookie；响应 JSON 不包含 Refresh Token。"
               }
             }
           },
@@ -138,7 +176,8 @@
             "$ref" : "#/components/responses/Error"
           }
         },
-        "security" : [ ]
+        "security" : [ ],
+        "description" : "撤销 Cookie 对应当前 sid，立即阻断该会话所有已签发访问令牌并清除 Cookie；其他设备保持有效。没有有效 Cookie 时幂等返回 204。撤销失败返回错误，客户端不得假报退出成功。"
       }
     },
     "/auth/me" : {
@@ -209,6 +248,16 @@
             }
           }
         },
+        "parameters" : [ {
+          "name" : "X-Repair-CSRF",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "1" ]
+          },
+          "description" : "浏览器 AJAX 专用头；Origin 必须精确匹配允许的前端来源。"
+        } ],
         "responses" : {
           "204" : {
             "description" : "成功",
@@ -217,6 +266,12 @@
                 "schema" : {
                   "type" : "string"
                 }
+              },
+              "Set-Cookie" : {
+                "schema" : {
+                  "type" : "string"
+                },
+                "description" : "签发、轮换或清除 HttpOnly 刷新 Cookie；响应 JSON 不包含 Refresh Token。"
               }
             }
           },
@@ -248,7 +303,8 @@
             "$ref" : "#/components/responses/Error"
           }
         },
-        "security" : [ ]
+        "security" : [ ],
+        "description" : "成功后事务内更新密码、递增 auth_version 并撤销账号全部 sid；旧访问令牌与刷新令牌立即失效。"
       }
     },
     "/auth/register" : {
@@ -256,7 +312,44 @@
         "tags" : [ "access" ],
         "operationId" : "RepairAuthController_register",
         "summary" : "RepairAuthController · register",
+        "requestBody" : {
+          "required" : true,
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccessDtos_MemberRegistrationRequest"
+              }
+            }
+          }
+        },
+        "parameters" : [ {
+          "name" : "X-Repair-CSRF",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "1" ]
+          },
+          "description" : "浏览器 AJAX 专用头；Origin 必须精确匹配允许的前端来源。"
+        } ],
         "responses" : {
+          "201" : {
+            "description" : "成功",
+            "headers" : {
+              "X-Request-Id" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccessDtos_ActivationResult"
+                }
+              }
+            }
+          },
           "400" : {
             "$ref" : "#/components/responses/Error"
           },
@@ -303,6 +396,16 @@
             }
           }
         },
+        "parameters" : [ {
+          "name" : "X-Repair-CSRF",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "1" ]
+          },
+          "description" : "浏览器 AJAX 专用头；Origin 必须精确匹配允许的前端来源。"
+        } ],
         "responses" : {
           "200" : {
             "description" : "成功",
@@ -357,16 +460,24 @@
         "tags" : [ "access" ],
         "operationId" : "RepairAuthController_refresh",
         "summary" : "RepairAuthController · refresh",
-        "requestBody" : {
+        "parameters" : [ {
+          "name" : "X-Repair-CSRF",
+          "in" : "header",
           "required" : true,
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/TokenRefreshRequest"
-              }
-            }
-          }
-        },
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "1" ]
+          },
+          "description" : "浏览器 AJAX 专用头；Origin 必须精确匹配允许的前端来源。"
+        }, {
+          "name" : "__Host-repair_refresh",
+          "in" : "cookie",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "description" : "HttpOnly / Secure / SameSite=Lax / host-only Cookie；仅本地 HTTP 开发使用 repair_refresh_local。请求体不接受刷新令牌。"
+        } ],
         "responses" : {
           "200" : {
             "description" : "成功",
@@ -375,12 +486,18 @@
                 "schema" : {
                   "type" : "string"
                 }
+              },
+              "Set-Cookie" : {
+                "schema" : {
+                  "type" : "string"
+                },
+                "description" : "签发、轮换或清除 HttpOnly 刷新 Cookie；响应 JSON 不包含 Refresh Token。"
               }
             },
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/TokenResponse"
+                  "$ref" : "#/components/schemas/RepairAuthController_BrowserToken"
                 }
               }
             }
@@ -413,7 +530,9 @@
             "$ref" : "#/components/responses/Error"
           }
         },
-        "security" : [ ]
+        "security" : [ {
+          "cookieAuth" : [ ]
+        } ]
       }
     },
     "/repair/assets" : {
@@ -1732,6 +1851,16 @@
             }
           }
         },
+        "parameters" : [ {
+          "name" : "X-Repair-CSRF",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "1" ]
+          },
+          "description" : "浏览器 AJAX 专用头；Origin 必须精确匹配允许的前端来源。"
+        } ],
         "responses" : {
           "200" : {
             "description" : "成功",
@@ -5828,6 +5957,33 @@
         },
         "required" : [ "email", "role", "storeIds" ]
       },
+      "AccessDtos_MemberRegistrationRequest" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "minLength" : 0,
+            "maxLength" : 128
+          },
+          "code" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "[0-9]{6}"
+          },
+          "displayName" : {
+            "type" : "string",
+            "minLength" : 0,
+            "maxLength" : 64
+          },
+          "password" : {
+            "type" : "string",
+            "minLength" : 0,
+            "maxLength" : 128
+          }
+        },
+        "required" : [ "email", "code", "displayName", "password" ]
+      },
       "AccessDtos_MemberView" : {
         "type" : "object",
         "additionalProperties" : false,
@@ -6508,17 +6664,6 @@
           }
         },
         "required" : [ "identifierType", "identifier" ]
-      },
-      "LogoutRequest" : {
-        "type" : "object",
-        "additionalProperties" : false,
-        "properties" : {
-          "refreshToken" : {
-            "type" : "string",
-            "minLength" : 1
-          }
-        },
-        "required" : [ "refreshToken" ]
       },
       "NotificationDtos_Feed" : {
         "type" : "object",
@@ -7547,6 +7692,26 @@
         },
         "required" : [ "expectedVersion", "expectedTicketVersion" ]
       },
+      "RepairAuthController_BrowserToken" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "accessToken" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "accessTokenExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "nullable" : true
+          },
+          "refreshTokenExpiresAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "nullable" : true
+          }
+        }
+      },
       "RepairAuthController_Identity" : {
         "type" : "object",
         "additionalProperties" : false,
@@ -7579,7 +7744,7 @@
           },
           "token" : {
             "allOf" : [ {
-              "$ref" : "#/components/schemas/TokenResponse"
+              "$ref" : "#/components/schemas/RepairAuthController_BrowserToken"
             } ],
             "nullable" : true
           }
@@ -8021,8 +8186,8 @@
         "properties" : {
           "scene" : {
             "type" : "string",
-            "enum" : [ "RESET_PASSWORD" ],
-            "description" : "当前邀请制仅开放找回密码验证码；REGISTER 返回 REGISTRATION_DISABLED，LOGIN 返回 VERIFICATION_SCENE_DISABLED。"
+            "enum" : [ "REGISTER", "RESET_PASSWORD" ],
+            "description" : "REGISTER 仅允许总部已添加且未过期的工作邮箱；RESET_PASSWORD 用于已有成员；LOGIN 不支持邮件验证码。"
           },
           "identifierType" : {
             "type" : "string",
@@ -8185,8 +8350,8 @@
           },
           "categoryId" : {
             "type" : "string",
-            "minLength" : 1,
-            "pattern" : "[1-9][0-9]{0,17}"
+            "pattern" : "[1-9][0-9]{0,17}",
+            "nullable" : true
           },
           "title" : {
             "type" : "string",
@@ -8245,9 +8410,15 @@
             },
             "minItems" : 0,
             "maxItems" : 6
+          },
+          "categoryName" : {
+            "type" : "string",
+            "minLength" : 0,
+            "maxLength" : 128,
+            "nullable" : true
           }
         },
-        "required" : [ "storeId", "categoryId", "title", "description", "contactName", "contactPhone", "priority", "attachmentIds" ]
+        "required" : [ "storeId", "title", "description", "contactName", "contactPhone", "priority", "attachmentIds" ]
       },
       "TicketDtos_EventPayload" : {
         "type" : "object",
@@ -8542,41 +8713,6 @@
             "nullable" : true
           }
         }
-      },
-      "TokenRefreshRequest" : {
-        "type" : "object",
-        "additionalProperties" : false,
-        "properties" : {
-          "refreshToken" : {
-            "type" : "string",
-            "minLength" : 1
-          }
-        },
-        "required" : [ "refreshToken" ]
-      },
-      "TokenResponse" : {
-        "type" : "object",
-        "additionalProperties" : false,
-        "properties" : {
-          "accessToken" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "accessTokenExpiresAt" : {
-            "type" : "string",
-            "format" : "date-time",
-            "nullable" : true
-          },
-          "refreshToken" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "refreshTokenExpiresAt" : {
-            "type" : "string",
-            "format" : "date-time",
-            "nullable" : true
-          }
-        }
       }
     },
     "securitySchemes" : {
@@ -8584,6 +8720,12 @@
         "type" : "http",
         "scheme" : "bearer",
         "bearerFormat" : "JWT"
+      },
+      "cookieAuth" : {
+        "type" : "apiKey",
+        "in" : "cookie",
+        "name" : "__Host-repair_refresh",
+        "description" : "生产 HTTPS 的 HttpOnly 刷新 Cookie；本地 HTTP 模式使用 repair_refresh_local"
       }
     },
     "responses" : {
