@@ -1,0 +1,47 @@
+/* 物流收敛业务域局部样式（系统既成事实语义：纯白底 + 1px 结构边框 + 等宽数字） */
+.factCard {
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius);
+  padding: 16px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.trackingCode {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--rp-text);
+}
+
+.timelineMeta {
+  color: var(--rp-text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.warningBadge {
+  background: var(--rp-warning-bg);
+  color: var(--rp-warning);
+  border: 1px solid var(--rp-warning-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.exceptionBadge {
+  background: var(--rp-danger-bg);
+  color: var(--rp-danger);
+  border: 1px solid var(--rp-danger-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}

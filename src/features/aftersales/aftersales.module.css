@@ -1,0 +1,46 @@
+/* 售后与冲正业务域局部样式（系统既成事实 + 冲正负额红字 + 等宽数字对齐） */
+.summaryCard {
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius);
+  padding: 14px 16px;
+}
+
+.amountRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--rp-border-subtle);
+}
+
+.amountRow:last-child {
+  border-bottom: none;
+}
+
+.amountValue {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 500;
+  color: var(--rp-text);
+}
+
+.reversalAmount {
+  color: var(--rp-danger);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.warrantyActiveBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
+  background: var(--rp-success-bg);
+  color: var(--rp-success);
+  border: 1px solid var(--rp-success-border);
+}

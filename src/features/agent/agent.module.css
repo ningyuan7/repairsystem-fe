@@ -1,0 +1,46 @@
+/* AI 运维助手域局部样式（视觉隔离：浅靛底 #F5F7FF + 3px 左靛条 #4338CA） */
+.aiCard {
+  background: var(--rp-ai-bg);
+  border: 1px solid var(--rp-ai-border);
+  border-left: 3px solid var(--rp-ai-accent);
+  border-radius: var(--rp-radius);
+  padding: 14px 16px;
+}
+
+.aiHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.aiBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--rp-ai-badge-bg);
+  color: var(--rp-ai-accent);
+  border: 1px solid var(--rp-ai-border);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.actionButton {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.latencyMetric {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

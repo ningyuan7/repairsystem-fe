@@ -20,7 +20,7 @@ import {
   Tag,
   Typography,
 } from "antd";
-import zhCN from "antd/locale/zh_CN";
+import { REPAIR_LOCALE, repairAntdTheme } from "../../theme/repairTheme";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 const Tickets = lazy(() => import("./Tickets"));
 const PurchaseWorkspace = lazy(() => import("./PurchaseWorkspace"));
@@ -1351,22 +1351,9 @@ function Root() {
 export default function RepairApp() {
   return (
     <ConfigProvider
-      locale={zhCN}
+      locale={REPAIR_LOCALE}
       button={{ autoInsertSpace: false }}
-      theme={{
-        token: {
-          colorPrimary: "#3158d5",
-          borderRadius: 8,
-          fontSize: 14,
-          fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
-          colorText: "#1f2937",
-          colorBgLayout: "#f4f6fa",
-        },
-        components: {
-          Table: { headerBg: "#f8f9fc", cellPaddingBlock: 15 },
-          Menu: { darkItemBg: "#172239", darkItemSelectedBg: "#2c4170" },
-        },
-      }}
+      theme={repairAntdTheme}
     >
       <App>
         <div className="repair-app-frame">
