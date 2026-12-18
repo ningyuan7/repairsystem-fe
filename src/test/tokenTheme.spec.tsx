@@ -92,7 +92,9 @@ describe("1. AntD ConfigProvider 主题配置与全中文语言包校验", () =>
       </ConfigProvider>,
     );
 
-    expect(screen.getByText("暂无数据")).toBeInTheDocument();
+    expect(
+      screen.getByText("暂无数据", { selector: ".ant-empty-description" }),
+    ).toBeInTheDocument();
 
     const appSource = readSrcFile("features/repair/RepairApp.tsx");
     const mainSource = readSrcFile("main.tsx");
@@ -151,6 +153,8 @@ describe("2. CSS 变量表与 repair.css 去硬编码校验", () => {
     }
 
     expect(tokensCss).toMatch(/\.rp-tnum\s*\{[^}]*font-variant-numeric\s*:\s*tabular-nums/s);
+    expect(tokensCss).toMatch(/white-space\s*:\s*nowrap/);
+    expect(tokensCss).toMatch(/flex-shrink\s*:\s*0/);
     expect(tokensCss).toMatch(/@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/);
   });
 
@@ -214,10 +218,16 @@ describe("3. 全中文界面状态显示映射工具校验", () => {
     const forbiddenLabel = mod.getToolLogStatusLabel("FORBIDDEN");
     const notFoundLabel = mod.getToolLogStatusLabel("NOT_FOUND");
     expect(forbiddenLabel).toBe(notFoundLabel);
-    expect(forbiddenLabel).toBe("查不到或无权限");
+    expect(forbiddenLabel).toBe("无权限或查不到");
+    expect(mod.getToolLogStatusLabel("OK")).toBe("查询正常");
+    expect(mod.getToolLogStatusLabel("TRUNCATED")).toBe("结果已截断");
+    expect(mod.getToolLogStatusLabel("ERROR")).toBe("查询失败");
     expect(mod.getToolLogStatusMeta("FORBIDDEN")).toEqual(
       mod.getToolLogStatusMeta("NOT_FOUND"),
     );
+
+    expect(mod.getLogisticsStatusLabel("IN_TRANSIT")).toBe("运输中");
+    expect(mod.getLogisticsStatusLabel("DELIVERED")).toBe("已签收");
 
     const proposalTypes = [
       "REVIEW_PLAN",
@@ -236,6 +246,9 @@ describe("3. 全中文界面状态显示映射工具校验", () => {
     for (const level of confidenceLevels) {
       assertPureChineseLabel(mod.getConfidenceLevelLabel(level), level);
     }
+    expect(mod.getConfidenceLevelLabel("LOW")).toBe("低置信度");
+    expect(mod.getConfidenceLevelLabel("MEDIUM")).toBe("中置信度");
+    expect(mod.getConfidenceLevelLabel("HIGH")).toBe("高置信度");
 
     // 未知值兜底亦不得回显英文枚举码
     assertPureChineseLabel(
