@@ -1,0 +1,139 @@
+/* 全局 Design Token 与视觉隔离基础规范（基于 design-tokens-spec-v1） */
+:root {
+  /* 品牌主色 */
+  --rp-primary: #3158D5;
+  --rp-primary-hover: #2546B5;
+  --rp-primary-soft: #EEF2FF;
+  --rp-primary-border: #C7D4FA;
+  --rp-focus-ring: #849AFF;
+
+  /* 画布与表面 */
+  --rp-canvas: #F4F6FA;
+  --rp-surface: #FFFFFF;
+  --rp-surface-subtle: #F8F9FC;
+  --rp-sidebar: #172239;
+  --rp-sidebar-active: #2C4170;
+
+  /* 边框与文字 */
+  --rp-border: #E5E9F0;
+  --rp-border-subtle: #EDF0F5;
+  --rp-text: #1F2937;
+  --rp-text-secondary: #667085;
+  --rp-text-muted: #98A2B3;
+
+  /* 业务语义色 */
+  --rp-success: #15803D;
+  --rp-success-bg: #ECFDF3;
+  --rp-success-border: #ABEFC6;
+
+  --rp-warning: #B45309;
+  --rp-warning-bg: #FFFAEB;
+  --rp-warning-border: #FEDF89;
+
+  --rp-danger: #B42318;
+  --rp-danger-bg: #FEF3F2;
+  --rp-danger-border: #FECDCA;
+
+  /* AI 语义隔离色（严禁与系统事实混用） */
+  --rp-ai-accent: #4338CA;
+  --rp-ai-bg: #F5F7FF;
+  --rp-ai-border: #C7D2FE;
+  --rp-ai-badge-bg: #E0E7FF;
+
+  /* 圆角与阴影 */
+  --rp-radius: 8px;
+  --rp-radius-sm: 6px;
+  --rp-shadow-float: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+
+  /* 动效参数（仅作用于 transform / opacity，避免布局重排） */
+  --rp-ease: cubic-bezier(0.2, 0, 0, 1);
+  --rp-dur-fast: 140ms;
+  --rp-dur-panel: 220ms;
+}
+
+/* 报表与金额等宽数字对齐 */
+.rp-tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 系统既成事实容器：纯白底 + 1px 结构边框 */
+.rp-fact-card {
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius);
+}
+
+/* AI 未生效建议容器：浅靛底 + 3px 左靛条 + 靛色细边 */
+.rp-ai-card {
+  background: var(--rp-ai-bg);
+  border: 1px solid var(--rp-ai-border);
+  border-left: 3px solid var(--rp-ai-accent);
+  border-radius: var(--rp-radius);
+}
+
+/* 按钮防截断辅助规范：单行不换行且在弹性布局中不被压缩 */
+.rp-btn-nowrap,
+.rp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rp-btn {
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: var(--rp-radius-sm);
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--rp-border);
+  background: var(--rp-surface);
+  color: var(--rp-text);
+  transition:
+    transform var(--rp-dur-fast) var(--rp-ease),
+    opacity var(--rp-dur-fast) var(--rp-ease),
+    background-color var(--rp-dur-fast) ease-out;
+}
+
+.rp-btn:hover {
+  background: var(--rp-surface-subtle);
+}
+
+.rp-btn:active {
+  transform: scale(0.98);
+}
+
+.rp-btn:focus-visible {
+  outline: 3px solid var(--rp-focus-ring);
+  outline-offset: 2px;
+}
+
+.rp-btn-primary {
+  background: var(--rp-primary);
+  border-color: var(--rp-primary);
+  color: #ffffff;
+}
+
+.rp-btn-primary:hover {
+  background: var(--rp-primary-hover);
+}
+
+.rp-btn-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 减弱动态偏好降级规则 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

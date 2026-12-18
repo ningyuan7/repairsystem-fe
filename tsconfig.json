@@ -31,7 +31,11 @@
   },
   "include": [
     "src/main.tsx",
+    "src/theme",
     "src/features/repair",
+    "src/features/logistics",
+    "src/features/agent",
+    "src/features/aftersales",
     "src/vite-env.d.ts"
   ],
   "references": [

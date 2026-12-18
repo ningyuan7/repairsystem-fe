@@ -3,8 +3,8 @@
 }
 body {
   margin: 0;
-  background: #f4f6fa;
-  color: #1f2937;
+  background: var(--rp-canvas);
+  color: var(--rp-text);
   font:
     14px/1.6 system-ui,
     "PingFang SC",
@@ -18,7 +18,7 @@ textarea {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #849aff;
+  outline: 3px solid var(--rp-focus-ring);
   outline-offset: 3px;
 }
 #root,
@@ -29,7 +29,7 @@ a:focus-visible {
   min-height: 100vh;
 }
 .repair-sidebar.ant-layout-sider {
-  background: #172239;
+  background: var(--rp-sidebar);
 }
 .brand {
   display: flex;
@@ -54,7 +54,7 @@ a:focus-visible {
 }
 .repair-sidebar .ant-menu {
   padding: 0 10px;
-  background: #172239;
+  background: var(--rp-sidebar);
 }
 .sidebar-footer {
   position: absolute;
@@ -67,15 +67,15 @@ a:focus-visible {
 }
 .repair-header {
   height: 72px;
-  border-bottom: 1px solid #e5e9f0;
-  background: #fff;
+  border-bottom: 1px solid var(--rp-border);
+  background: var(--rp-surface);
   padding: 0 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 .header-caption {
-  color: #667085;
+  color: var(--rp-text-secondary);
 }
 .mobile-brand {
   display: none;
@@ -101,18 +101,18 @@ a:focus-visible {
 .eyebrow {
   font-size: 12px;
   letter-spacing: 1px;
-  color: #667085;
+  color: var(--rp-text-secondary);
 }
 .work-panel {
-  background: #fff;
-  border: 1px solid #e5e9f0;
-  border-radius: 8px;
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius);
   margin-bottom: 24px;
   overflow: hidden;
 }
 .panel-heading {
   padding: 22px 24px 16px;
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid var(--rp-border-subtle);
 }
 .panel-heading h4.ant-typography {
   margin: 0 0 4px;
@@ -122,7 +122,7 @@ a:focus-visible {
   align-items: center;
   gap: 16px;
   padding: 24px;
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid var(--rp-border-subtle);
 }
 .setup-row:last-child {
   border-bottom: 0;
@@ -138,9 +138,9 @@ a:focus-visible {
 .setup-icon {
   width: 44px;
   height: 44px;
-  background: #f1f4ff;
-  border-radius: 8px;
-  color: #3158d5;
+  background: var(--rp-primary-soft);
+  border-radius: var(--rp-radius);
+  color: var(--rp-primary);
   display: grid;
   place-items: center;
   font-size: 20px;
@@ -161,7 +161,7 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #e5e9f0;
+  border-bottom: 1px solid var(--rp-border);
 }
 .table-panel > .ant-alert {
   margin: 24px;
@@ -229,7 +229,7 @@ a:focus-visible {
   background: #fff;
 }
 .login-intro {
-  background: #172239;
+  background: var(--rp-sidebar);
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -290,8 +290,8 @@ a:focus-visible {
   padding: 24px;
 }
 .activation-panel {
-  background: #fff;
-  border: 1px solid #e5e9f0;
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
   border-radius: 12px;
   padding: 32px;
   max-width: 480px;
@@ -299,12 +299,12 @@ a:focus-visible {
 }
 .activation-panel .brand {
   margin-bottom: 28px;
-  color: #3158d5;
+  color: var(--rp-primary);
 }
 @media (max-width: 991px) {
   .repair-sidebar .ant-layout-sider-zero-width-trigger {
     top: 16px;
-    background: #172239;
+    background: var(--rp-sidebar);
   }
   .repair-header {
     padding-left: 54px;
@@ -532,21 +532,21 @@ a:focus-visible {
 }
 .metric {
   text-align: left;
-  background: #fff;
-  border: 1px solid #e5e9f0;
-  border-radius: 8px;
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius);
   padding: 20px 24px;
-  color: #172239;
+  color: var(--rp-sidebar);
 }
 button.metric {
   cursor: pointer;
   font: inherit;
 }
 button.metric:hover {
-  border-color: #3158d5;
+  border-color: var(--rp-primary);
 }
 button.metric:focus-visible {
-  outline: 2px solid #3158d5;
+  outline: 2px solid var(--rp-primary);
   outline-offset: 3px;
 }
 .metric span,
@@ -714,9 +714,9 @@ button.metric:focus-visible {
 /* Public examples share the authenticated workspace's visual language. */
 .repair-app-frame { min-height: 100vh; display: flex; flex-direction: column; }
 .repair-app-frame > .repair-shell { flex: 1; min-height: calc(100vh - 56px); }
-.site-footer { min-height: 56px; padding: 16px 24px; text-align: center; background: #f4f6fa; border-top: 1px solid #e5e9f0; font-size: 12px; }
-.site-footer a { color: #667085; text-decoration: none; }
-.site-footer a:hover { color: #3158d5; text-decoration: underline; }
+.site-footer { min-height: 56px; padding: 16px 24px; text-align: center; background: var(--rp-canvas); border-top: 1px solid var(--rp-border); font-size: 12px; }
+.site-footer a { color: var(--rp-text-secondary); text-decoration: none; }
+.site-footer a:hover { color: var(--rp-primary); text-decoration: underline; }
 .guest-mobile-nav { display: none; }
 .guest-shell > .ant-layout { min-width: 0; }
 .demo-ticket-link.ant-btn { padding: 0; height: auto; text-align: left; white-space: normal; line-height: 1.6; }

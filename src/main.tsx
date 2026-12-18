@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "./theme/tokens.css";
 import RepairApp from "./features/repair/RepairApp";
 import { BrowserRouter } from "react-router-dom";
 
