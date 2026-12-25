@@ -17,6 +17,9 @@ export const AFTERSALES_DOMAIN: AftersalesDomainDescriptor = {
   visualIsolation: "fact",
 };
 
+export { AfterSalesPage } from "./AfterSalesPage";
+export * from "./api";
+
 export {
   aftersalesStyles,
   WARRANTY_STATUS_META,

@@ -9,11 +9,12 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
+import { PlusOutlined, ReloadOutlined, RobotOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { api, errorText, Session } from "./api";
 import { dateTime, statusColors, statusNames, TicketStatus } from "./business";
 import EngineerDispatch from "./EngineerDispatch";
+import { AgentDrawer, isAgentUiEnabled } from "../agent";
 const { Title, Text } = Typography;
 type DashboardData = {
   statuses: { status: TicketStatus; count: number }[];
@@ -35,6 +36,11 @@ export default function Dashboard({ session }: { session: Session }) {
   const [data, setData] = useState<DashboardData>(),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [agentTask, setAgentTask] = useState<{
+    id: string;
+    ticketNo: string;
+    prompt: string;
+  } | null>(null);
   const load = useCallback(async () => {
     setBusy(true);
     setError("");
@@ -224,6 +230,38 @@ export default function Dashboard({ session }: { session: Session }) {
                     width: 155,
                     render: dateTime,
                   },
+                  ...(hq && isAgentUiEnabled()
+                    ? [
+                        {
+                          title: "助手",
+                          key: "agent",
+                          width: 110,
+                          render: (
+                            _: unknown,
+                            row: DashboardData["tasks"][number],
+                          ) =>
+                            row.status === "SUBMITTED" ||
+                            row.status === "READY_FOR_DISPATCH" ? (
+                              <Button
+                                size="small"
+                                icon={<RobotOutlined />}
+                                onClick={() =>
+                                  setAgentTask({
+                                    id: row.id,
+                                    ticketNo: row.ticketNo,
+                                    prompt:
+                                      row.status === "SUBMITTED"
+                                        ? "请基于历史记录给出当前工单的审核建议"
+                                        : "请结合工程师负载给出派单建议",
+                                  })
+                                }
+                              >
+                                生成建议
+                              </Button>
+                            ) : null,
+                        },
+                      ]
+                    : []),
                 ]}
               />
             </section>
@@ -238,6 +276,17 @@ export default function Dashboard({ session }: { session: Session }) {
                   邀请成员
                 </Button>
               </div>
+            )}
+            {hq && isAgentUiEnabled() && agentTask && (
+              <AgentDrawer
+                open
+                ticketId={agentTask.id}
+                ticketNo={agentTask.ticketNo}
+                initialPrompt={agentTask.prompt}
+                session={session}
+                onDecisionApplied={load}
+                onClose={() => setAgentTask(null)}
+              />
             )}
           </>
         )

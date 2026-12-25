@@ -24,6 +24,9 @@ export const AGENT_DOMAIN: AgentDomainDescriptor = {
   visualIsolation: "ai",
 };
 
+export { AgentDrawer } from "./AgentDrawer";
+export * from "./api";
+
 export {
   agentStyles,
   CONFIDENCE_LEVEL_LABELS,

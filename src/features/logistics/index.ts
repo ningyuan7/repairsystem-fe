@@ -18,6 +18,10 @@ export const LOGISTICS_DOMAIN: LogisticsDomainDescriptor = {
   visualIsolation: "fact",
 };
 
+export { ShipmentPanel } from "./ShipmentPanel";
+export { ArrivalDraftsPage } from "./ArrivalDraftsPage";
+export * from "./api";
+
 export {
   logisticsStyles,
   LOGISTICS_STATUS_LABELS,

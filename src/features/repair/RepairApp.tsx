@@ -24,6 +24,8 @@ import { REPAIR_LOCALE, repairAntdTheme } from "../../theme/repairTheme";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 const Tickets = lazy(() => import("./Tickets"));
 const PurchaseWorkspace = lazy(() => import("./PurchaseWorkspace"));
+const ArrivalDraftsPage = lazy(() => import("../logistics/ArrivalDraftsPage"));
+const AfterSalesPage = lazy(() => import("../aftersales/AfterSalesPage"));
 import Dashboard from "./Dashboard";
 const Reports = lazy(() => import("./Reports"));
 import Notifications from "./Notifications";
@@ -45,6 +47,7 @@ import {
   ShopOutlined,
   TeamOutlined,
   ToolOutlined,
+  TruckOutlined,
 } from "@ant-design/icons";
 import {
   api,
@@ -73,6 +76,8 @@ type Screen =
   | "assets"
   | "categories"
   | "purchase"
+  | "arrivals"
+  | "aftersales"
   | "reports";
 
 function Login({ onLogin }: { onLogin: () => void }) {
@@ -374,7 +379,11 @@ function Shell({
               ? "categories"
               : location.pathname.startsWith("/hq/purchases/")
                 ? "purchase"
-                : "home";
+                : location.pathname.startsWith("/logistics/arrivals")
+                  ? "arrivals"
+                  : location.pathname.startsWith("/after-sales")
+                    ? "aftersales"
+                    : "home";
   const setScreen = (value: Screen) =>
     navigate(
       value === "home"
@@ -385,7 +394,11 @@ function Shell({
             ? "/hq/reports"
             : value === "categories"
               ? "/hq/categories"
-              : "/" + value,
+              : value === "arrivals"
+                ? "/logistics/arrivals"
+                : value === "aftersales"
+                  ? "/after-sales"
+                  : "/" + value,
     );
   const [profileBusy, setProfileBusy] = useState(false),
     [profileError, setProfileError] = useState("");
@@ -400,6 +413,16 @@ function Shell({
       icon: <ToolOutlined />,
       label: session.role === "ENGINEER" ? "我的维修任务" : "工单工作台",
     },
+    ...(session.role !== "ENGINEER"
+      ? [
+          { key: "arrivals", icon: <TruckOutlined />, label: "到货待确认" },
+          {
+            key: "aftersales",
+            icon: <SafetyCertificateOutlined />,
+            label: "售后与冲正",
+          },
+        ]
+      : []),
     ...(hq
       ? [{ key: "reports", icon: <DashboardOutlined />, label: "数据汇总" }]
       : []),
@@ -420,7 +443,7 @@ function Shell({
       : []),
   ];
   const restricted = (!hq && ["members", "categories", "reports", "purchase"].includes(screen)) ||
-    (session.role === "ENGINEER" && ["assets", "stores"].includes(screen));
+    (session.role === "ENGINEER" && ["assets", "stores", "arrivals", "aftersales"].includes(screen));
   // Resolve stale links and an earlier account's page before restricted children can mount or fetch data.
   if (restricted || screen === "categories") return <Navigate to="/" replace />;
   return (
@@ -501,6 +524,16 @@ function Shell({
             {session.repairProfileComplete && screen === "purchase" && hq && (
               <PurchaseWorkspace session={session} />
             )}
+            {session.repairProfileComplete &&
+              screen === "arrivals" &&
+              session.role !== "ENGINEER" && (
+                <ArrivalDraftsPage session={session} />
+              )}
+            {session.repairProfileComplete &&
+              screen === "aftersales" &&
+              session.role !== "ENGINEER" && (
+                <AfterSalesPage session={session} />
+              )}
             {session.repairProfileComplete &&
               screen === "assets" &&
               session.role !== "ENGINEER" && (

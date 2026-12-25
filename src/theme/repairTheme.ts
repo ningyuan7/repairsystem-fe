@@ -92,6 +92,7 @@ export function getLogisticsStatusLabel(status?: string | null): string {
 export type AgentToolLogStatus =
   | "OK"
   | "TRUNCATED"
+  | "DENIED_OR_NOT_FOUND"
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "ERROR";
@@ -111,6 +112,7 @@ export const TOOL_LOG_STATUS_META: Readonly<
 > = {
   OK: { label: "查询正常", tone: "success" },
   TRUNCATED: { label: "结果已截断", tone: "warning" },
+  DENIED_OR_NOT_FOUND: UNIFIED_INACCESSIBLE_TOOL_META,
   FORBIDDEN: UNIFIED_INACCESSIBLE_TOOL_META,
   NOT_FOUND: UNIFIED_INACCESSIBLE_TOOL_META,
   ERROR: { label: "查询失败", tone: "danger" },
@@ -121,6 +123,7 @@ export const TOOL_LOG_STATUS_LABELS: Readonly<
 > = {
   OK: TOOL_LOG_STATUS_META.OK.label,
   TRUNCATED: TOOL_LOG_STATUS_META.TRUNCATED.label,
+  DENIED_OR_NOT_FOUND: TOOL_LOG_STATUS_META.DENIED_OR_NOT_FOUND.label,
   FORBIDDEN: TOOL_LOG_STATUS_META.FORBIDDEN.label,
   NOT_FOUND: TOOL_LOG_STATUS_META.NOT_FOUND.label,
   ERROR: TOOL_LOG_STATUS_META.ERROR.label,
@@ -136,6 +139,10 @@ export function getToolLogStatusLabel(status?: string | null): string {
 }
 
 export type AgentProposalType =
+  | "REVIEW"
+  | "DISPATCH"
+  | "LOGISTICS_EXCEPTION"
+  | "AFTER_SALES"
   | "REVIEW_PLAN"
   | "REPAIR_PLAN"
   | "DISPATCH_SUGGESTION"
@@ -145,6 +152,10 @@ export type AgentProposalType =
   | "MANUAL_REVIEW";
 
 export const PROPOSAL_TYPE_LABELS: Readonly<Record<AgentProposalType, string>> = {
+  REVIEW: "审核建议",
+  DISPATCH: "派单建议",
+  LOGISTICS_EXCEPTION: "物流异常建议",
+  AFTER_SALES: "售后建议",
   REVIEW_PLAN: "审核方案",
   REPAIR_PLAN: "维修方案",
   DISPATCH_SUGGESTION: "派单建议",

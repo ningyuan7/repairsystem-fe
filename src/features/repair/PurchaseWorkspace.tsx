@@ -37,6 +37,7 @@ import {
 } from "./business";
 import { ImageField, PrivateImage } from "./PrivateImages";
 import OcrPanel from "./OcrPanel";
+import { ShipmentPanel } from "../logistics";
 const { Title, Text, Paragraph } = Typography;
 type DraftValues = {
   supplier: string;
@@ -665,6 +666,9 @@ export default function PurchaseWorkspace({ session }: { session: Session }) {
           </div>
         </section>
       </div>
+      {order.status !== "DRAFT" && order.status !== "CANCELLED" && (
+        <ShipmentPanel purchaseOrderId={order.id} session={session} />
+      )}
       {dispatchOpen && <TicketAction ticket={ticket} action="assign" session={session}
         onClose={() => setDispatchOpen(false)} onReload={async () => { await load(); }} onDone={async () => { await load(); }} />}
       <Modal
