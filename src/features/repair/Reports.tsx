@@ -26,6 +26,8 @@ type Overview = {
   averageCycleHours: string | null;
   averageArrivalHours: string | null;
   purchaseAmount: string;
+  reversalAmount?: string;
+  netPurchaseAmount?: string;
   confirmedCompletedCostAmount: string;
   confirmedCostCount: number;
   pendingCostCount: number;
@@ -39,6 +41,8 @@ type StoreRow = {
   currentOpen: number;
   pendingCostCount: number;
   purchaseAmount: string;
+  reversalAmount?: string;
+  netPurchaseAmount?: string;
   confirmedCompletedCostAmount: string;
   averageRepairHours: string | null;
 };
@@ -254,7 +258,10 @@ export default function Reports({ session }: { session: Session }) {
               <div>
                 <Text type="secondary">采购记录金额</Text>
                 <strong>¥ {overview.purchaseAmount}</strong>
-                <small>有效已下单记录，按下单时间</small>
+                <small>
+                  冲正 ¥ {overview.reversalAmount ?? "0.00"} · 净支出 ¥{" "}
+                  {overview.netPurchaseAmount ?? overview.purchaseAmount}
+                </small>
               </div>
               <div>
                 <Text type="secondary">已确认完成单费用</Text>
@@ -317,6 +324,19 @@ export default function Reports({ session }: { session: Session }) {
                             dataIndex: "purchaseAmount",
                             width: 140,
                             render: (value) => "¥ " + value,
+                          },
+                          {
+                            title: "售后冲正金额",
+                            dataIndex: "reversalAmount",
+                            width: 140,
+                            render: (value) => "¥ " + (value ?? "0.00"),
+                          },
+                          {
+                            title: "采购净支出",
+                            dataIndex: "netPurchaseAmount",
+                            width: 140,
+                            render: (value, row) =>
+                              "¥ " + (value ?? row.purchaseAmount),
                           },
                           {
                             title: "已确认完成单费用",

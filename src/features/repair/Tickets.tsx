@@ -12,7 +12,7 @@ import {
   Timeline,
   Typography,
 } from "antd";
-import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
+import { PlusOutlined, ReloadOutlined, RobotOutlined } from "@ant-design/icons";
 import { useLocation, useNavigate } from "react-router-dom";
 import { api, errorText, Page, Session } from "./api";
 import {
@@ -30,6 +30,7 @@ import { ImageGallery } from "./PrivateImages";
 import { NewTicket, TicketAction } from "./TicketForms";
 import TicketNextStep, { nextStep } from "./TicketNextStep";
 import { CostModal, MaterialsPanel } from "./MaterialsPanel";
+import { AgentDrawer, isAgentUiEnabled } from "../agent";
 const { Title, Text, Paragraph } = Typography;
 const primaryActions = [
   "approve",
@@ -51,6 +52,7 @@ export default function Tickets({ session }: { session: Session }) {
   const creating = location.pathname === "/tickets/new";
   const [action, setAction] = useState<string>();
   const [actionBusy, setActionBusy] = useState(false);
+  const [agentOpen, setAgentOpen] = useState(false);
   const [rows, setRows] = useState<Ticket[]>([]),
     [total, setTotal] = useState(0),
     [page, setPage] = useState(1),
@@ -324,9 +326,19 @@ export default function Tickets({ session }: { session: Session }) {
         onClose={() => navigate("/tickets")}
         loading={detailLoading}
         extra={
-          <Button icon={<ReloadOutlined />} onClick={() => void loadDetail()}>
-            刷新
-          </Button>
+          <Space>
+            {isAgentUiEnabled() && ticket && (
+              <Button
+                icon={<RobotOutlined />}
+                onClick={() => setAgentOpen(true)}
+              >
+                AI 助手
+              </Button>
+            )}
+            <Button icon={<ReloadOutlined />} onClick={() => void loadDetail()}>
+              刷新
+            </Button>
+          </Space>
         }
       >
         {detailError ? (
@@ -473,6 +485,16 @@ export default function Tickets({ session }: { session: Session }) {
           onDone={async () => {
             await Promise.all([loadDetail(), load()]);
           }}
+        />
+      )}
+      {isAgentUiEnabled() && ticket && (
+        <AgentDrawer
+          open={agentOpen}
+          ticketId={ticket.id}
+          ticketNo={ticket.ticketNo}
+          session={session}
+          onDecisionApplied={changed}
+          onClose={() => setAgentOpen(false)}
         />
       )}
     </>
